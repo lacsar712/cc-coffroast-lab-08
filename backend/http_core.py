@@ -129,6 +129,38 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    # ---- CR-卢旺达-06 / F08-DR：出厂封袋签发口与草稿/已封分边读 ----
+    if method == "GET" and path == "/api/packs/split":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        packs_svc = import_module("services.packs_svc")
+        return json_bytes(packs_svc.split_view()) + (None, None, None)
+
+    if method == "POST" and path.startswith("/api/packs/") and path.endswith("/sign"):
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        parts = path.strip("/").split("/")  # api/packs/<id>/sign
+        try:
+            item_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        packs_svc = import_module("services.packs_svc")
+        try:
+            item = packs_svc.sign_pack(item_id, u["username"])
+        except packs_svc.PackSignConflict as e:
+            return json_bytes({"error": str(e), "code": e.code, "reject_reason": e.reason}, 409) + (None, None, None)
+        except packs_svc.DraftSealRejected as e:
+            return json_bytes(
+                {"error": str(e), "code": e.code, "reject_reason": e.reason}, 400
+            ) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item, "ok": True}) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"

@@ -54,9 +54,11 @@ window.CF = {
   },
   renderReadiness(el, readiness) {
     if (!el || !readiness) return;
-    el.innerHTML = `<p>${readiness.summary_zh || ""}</p>` + (readiness.checks || []).map(c =>
-      `<div class="chip ${c.ok ? "ok" : "warn"}">${c.title}: ${c.ok ? "可继续" : "阻断"}</div> <span class="muted">${c.detail}</span><br/>`
-    ).join("");
+    el.innerHTML = `<p>${this.escapeHtml(readiness.summary_zh || "")}</p>` + (readiness.checks || []).map(c => {
+      const tone = c.tone || (c.ok ? "ok" : "warn");
+      const verdict = c.ok ? "可继续" : (c.title === "packs" && c.draft_count ? "草稿拒绿" : "阻断");
+      return `<div class="chip ${tone}">${this.escapeHtml(c.title)}: ${verdict}</div> <span class="muted">${this.escapeHtml(c.detail || "")}</span><br/>`;
+    }).join("");
   },
   async get(url) {
     const r = await fetch(url, { credentials: "same-origin", headers: this.headers() });
@@ -85,6 +87,21 @@ window.CF = {
     const keys = prefer && prefer.length ? [...new Set([...prefer, ...Object.keys(rows[0])])] : Object.keys(rows[0]);
     el.innerHTML = "<table><thead><tr>" + keys.map(k => `<th>${k}</th>`).join("") + "</tr></thead><tbody>" +
       rows.map(r => "<tr>" + keys.map(k => `<td>${r[k] ?? ""}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+  },
+  escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  },
+  // 封袋等工序的状态徽章：草稿=warn(橙)，正式封签/完成=ok(金)，失败/拒回=err(红)。
+  statusChip(status) {
+    const s = String(status || "");
+    let tone = "warn";
+    if (s === "草稿" || s.indexOf("试") === 0 || s === "未测" || s === "待测" || s === "未记" || s === "待开" || s === "降温中") tone = "warn";
+    if (s === "已签发" || s === "已封" || s === "已完成" || s === "正式") tone = "ok";
+    if (s === "失败") tone = "err";
+    const label = (s === "已签发" || s === "已封") ? "已封签" : s;
+    return `<span class="chip ${tone}">${this.escapeHtml(label || "未知")}</span>`;
   },
   flash(msg, err) {
     const bar = document.getElementById("flash-bar");

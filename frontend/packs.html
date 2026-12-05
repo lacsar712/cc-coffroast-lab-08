@@ -17,19 +17,30 @@
     </header>
     <div id="flash-bar" class="flash hidden"></div>
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head">
+        <h2>封袋台账（草稿轨 / 已封签轨分边）</h2>
+        <button type="button" id="btn-refresh">刷新</button>
+      </div>
+      <p class="muted">草稿条只挂草稿徽章；点「签发」走正式抬封口——草稿会被拒回，拒因留在本封袋条，正式已封列不增；同窗并发抢签只成一份。</p>
       <div id="data-table"></div>
+      <div id="pack-detail" class="detail-box mono muted">点击「详情」核对封袋徽章与拒因。</div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（新建封袋条）</h2>
       <form id="action-form" class="grid-form" data-write-only>
-        <label>pack_no<input name="pack_no" type="text" required /></label>
-        <label>batch_no<input name="batch_no" type="text" required /></label>
-        <label>bag_code<input name="bag_code" type="text" required /></label>
-        <label>status<input name="status" type="text" required /></label>
-        <label>note<input name="note" type="text" /></label>
+        <label>pack_no<input name="pack_no" type="text" required placeholder="如 RW-PACK-06" /></label>
+        <label>batch_no<input name="batch_no" type="text" required placeholder="如 RW-BATC-06" /></label>
+        <label>bag_code<input name="bag_code" type="text" required placeholder="如 RW-BAG-06" /></label>
+        <label>status<select name="status">
+          <option value="草稿" selected>草稿（新建默认）</option>
+          <option value="已完成">已完成（可送签发）</option>
+          <option value="正式">正式</option>
+          <option value="待上架">待上架</option>
+        </select></label>
+        <label>note<input name="note" type="text" placeholder="备注" /></label>
         <button type="submit" data-write-only>提交写入</button>
       </form>
+      <p class="muted">新建口禁止直接写「已签发/已封」；正式封签只能由台账行的「签发」按钮抬封。</p>
     </section>
     <section class="card">
       <h2>工序汇总</h2>
@@ -38,7 +49,7 @@
     <section class="card">
       <h2>联读</h2>
       <div class="row">
-        <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
+        <label>引用键<input id="cross-ref" placeholder="批号/封袋号/袋码" /></label>
         <button type="button" id="btn-cross">联读</button>
       </div>
       <pre id="cross-out" class="mono"></pre>

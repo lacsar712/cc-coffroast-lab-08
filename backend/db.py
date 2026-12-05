@@ -95,7 +95,24 @@ CREATE TABLE IF NOT EXISTS pack_seal(
   note TEXT,
   actor TEXT,
   created_at TEXT,
-  updated_at TEXT
+  updated_at TEXT,
+  reject_reason TEXT,
+  signed_at TEXT,
+  sign_actor TEXT
+);
+-- 正式封签轨（正式集合）：一条封袋样至多一行正式封签，UNIQUE(pack_id) 是
+-- 同窗双抢签发时的数据库级兜底，配合 packs_svc 的 BEGIN IMMEDIATE 互斥。
+CREATE TABLE IF NOT EXISTS pack_sign_ledger(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pack_id INTEGER NOT NULL UNIQUE,
+  pack_no TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  bag_code TEXT NOT NULL,
+  seal_no TEXT UNIQUE,
+  draft_fingerprint TEXT,
+  status TEXT NOT NULL,
+  actor TEXT,
+  created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -124,6 +141,15 @@ def connect() -> sqlite3.Connection:
 def ensure_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # 轻量迁移：旧库的 pack_seal 没有签发拒因/封签时间列时补齐。
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(pack_seal)").fetchall()}
+        for name, ddl in (
+            ("reject_reason", "TEXT"),
+            ("signed_at", "TEXT"),
+            ("sign_actor", "TEXT"),
+        ):
+            if name not in cols:
+                conn.execute(f"ALTER TABLE pack_seal ADD COLUMN {name} {ddl}")
         conn.commit()
 
 

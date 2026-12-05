@@ -17,9 +17,17 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .flash.err{background:#5a2a2a88}
 .hidden{display:none}
 .mono{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}
-.chip{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
 .chip.ok{border-color:var(--accent);color:var(--accent)}
 .chip.warn{border-color:#d08a5a;color:#d08a5a}
+.chip.err{border-color:#d96a6a;color:#ee9a9a;background:#5a2a2a55}
+.btn-mini{padding:4px 10px;font-size:12px;border-radius:6px;font-weight:600;white-space:nowrap}
+.btn-mini:disabled{opacity:.45;cursor:not-allowed}
+.btn-sign{background:var(--accent);color:#1a120c}
+.btn-detail{background:transparent;color:var(--accent);border:1px solid var(--line)}
+tr.row-draft td{background:#d08a5a14}
+.reject-text{color:#ee9a9a;font-size:12px}
+.detail-box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;background:#00000022}
 .login-shell{min-height:100vh;display:grid!important;grid-template-columns:1fr!important;place-items:center}
 .login-card{width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 12px 40px rgba(0,0,0,.28)}
 .login-card h1{margin:0 0 8px;font-size:1.55rem}
